@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: shopsphere-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/shopsphere}
+    username: ${DB_USERNAME:shopsphere}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:10}
+
+  jpa:
+    hibernate:
+      # Flyway owns the schema. Hibernate only validates that entities match it.
+      # If you hit a validation mismatch on first run, set this to "none".
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+  servlet:
+    multipart:
+      max-file-size: ${MAX_UPLOAD_SIZE:10MB}
+      max-request-size: ${MAX_UPLOAD_SIZE:10MB}
+
+server:
+  port: ${SERVER_PORT:5000}
+  shutdown: graceful
+  error:
+    include-message: always
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+
+app:
+  jwt:
+    # REQUIRED in every environment. Must be >= 32 chars. App fails fast if blank.
+    secret: ${JWT_SECRET:}
+    expiration-ms: ${JWT_EXPIRATION_MS:604800000}   # 7 days
+  cors:
+    # Comma-separated list of allowed frontend origins, or "*".
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:*}
+  storage:
+    provider: ${STORAGE_PROVIDER:s3}
+    s3:
+      bucket: ${S3_BUCKET:}
+      region: ${AWS_REGION:us-east-1}
+      key-prefix: ${S3_KEY_PREFIX:products/}
+      # Optional CloudFront (or custom) domain used to build public image URLs.
+      # If blank, the standard S3 object URL is used.
+      public-base-url: ${S3_PUBLIC_BASE_URL:}
+    # Shown when a product has no image.
+    placeholder-url: ${PLACEHOLDER_IMAGE_URL:https://placehold.co/600x400?text=No+Image}
+  seed:
+    enabled: ${SEED_ENABLED:true}
+    admin-name: ${SEED_ADMIN_NAME:Admin}
+    admin-email: ${SEED_ADMIN_EMAIL:admin@shopsphere.local}
+    # If blank, the admin user is NOT created (a warning is logged).
+    admin-password: ${SEED_ADMIN_PASSWORD:}

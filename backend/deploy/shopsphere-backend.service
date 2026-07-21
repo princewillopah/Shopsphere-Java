@@ -1,0 +1,29 @@
+[Unit]
+Description=ShopSphere Backend (Spring Boot)
+Documentation=https://github.com/princewillopah/shopsphere
+After=network.target
+
+[Service]
+Type=simple
+User=shopsphere
+Group=shopsphere
+
+# All secrets/config come from this file (NOT committed). See .env.example.
+EnvironmentFile=/etc/shopsphere/backend.env
+
+# Fat jar produced by `mvn clean package`.
+ExecStart=/usr/bin/java -jar /opt/shopsphere/shopsphere-backend.jar
+
+# Spring Boot returns 143 on SIGTERM graceful shutdown.
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+
+# --- Hardening ---
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
